@@ -113,6 +113,7 @@ cd earth
 cargo build --release
 ```
 
+`earth --find chicxulub` opens on an event or a time, as `/` does.
 `earth --png FILE --when 66Ma --size 120x50` writes a globe to a PNG
 file, with `--find TEXT` for an event, `--at LAT,LON` to turn it and
 `--zoom N` to come closer.

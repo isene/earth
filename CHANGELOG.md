@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-01)
+
+- `earth --find TEXT` opens on an event or a time, as `/` does:
+  `earth --find chicxulub`, `earth --find "500 BC"`. On the try page,
+  `app.html?a=earth&q=chicxulub` does the same.
+
 ## 0.2.0 (2026-12-01)
 
 - `+` and `-` zoom in and out, up to eight times, to see small states.

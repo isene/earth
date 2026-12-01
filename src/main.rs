@@ -92,7 +92,7 @@ fn main() {
     if args.iter().any(|a| a == "-h" || a == "--help") {
         println!("earth — the Earth through 4.5 billion years (Fe2O3 suite)");
         println!();
-        println!("Usage: earth");
+        println!("Usage: earth [--find TEXT]   (open on an event or a time, as / does)");
         println!("       earth --png FILE [--when 66Ma|1492|500BC] [--find TEXT] [--at LAT,LON] [--size 120x50]");
         println!();
         println!("Keys: ← →  back / forward in time     PgUp PgDn  ten times as far     Home End  the start / today");
@@ -111,6 +111,7 @@ fn main() {
 
     let (quakes, fresh) = quakes::cached();
     let mut st = State { ago: 0.0, view: View::at(20.0, 20.0), sel: None, quakes, states_on: true, borders: None };
+    let first = args.iter().position(|a| a == "--find").and_then(|i| args.get(i + 1)).and_then(|q| seek(&mut st, q));
     st.settle();
     Crust::init();
     Crust::set_app_identity("Earth");
@@ -120,7 +121,7 @@ fn main() {
     let online = cfg!(not(target_os = "wasi"));
     let mut fetch: Option<Fetch> = if fresh || !online { None } else { Some(start_fetch(&wake)) };
     let mut images: Option<glow::Display> = None;
-    render(&st, None, &mut images);
+    render(&st, first.as_deref(), &mut images);
     loop {
         // Without a wake from the fetch, look for its answer each second
         // while one is on the way; otherwise wait for a key and nothing else.
@@ -738,7 +739,7 @@ fn png(args: &[String], out: Option<&String>) -> i32 {
         match parse_when(w) { Some(a) => st.go(a), None => { eprintln!("no such time: {w}"); return 2; } }
     }
     if let Some(f) = flag("--find") {
-        match find(f) { Some(i) => st.jump(i), None => { eprintln!("no event: {f}"); return 2; } }
+        if let Some(e) = seek(&mut st, f) { eprintln!("{e}"); return 2; }
     }
     if let Some(at) = flag("--at") {
         let mut p = at.split(',').filter_map(|x| x.trim().parse::<f32>().ok());
