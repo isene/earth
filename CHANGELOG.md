@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (2026-12-01)
+
+- A narrow window keeps the time in the top bar and drops the name
+  first.
+
 ## 0.1.1 (2026-12-01)
 
 - A search for a year that has an event, such as 1279, turns the globe

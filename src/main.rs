@@ -687,21 +687,31 @@ fn footer_text(st: &State) -> String {
 }
 
 /// The top bar: facts on the left, keys and version on the right. The
-/// keys always show; a narrow window loses facts from the end.
-fn header(cols: usize, mut facts: Vec<String>, keys: &str) {
+/// keys always show.
+fn header(cols: usize, facts: Vec<String>, keys: &str) {
     let version = crust::version_tag("earth", env!("CARGO_PKG_VERSION"));
     let right_w = keys.chars().count() + 3 + crust::display_width(&version);
-    let mut left = format!(" {}", facts.join("   "));
-    while facts.len() > 1 && left.chars().count() + right_w + 2 > cols {
-        facts.pop();
-        left = format!(" {}", facts.join("   "));
-    }
-    let pad = cols.saturating_sub(left.chars().count() + right_w).max(1);
+    let left = bar_left(cols, facts, right_w);
+    // Too narrow for both: the keys stay, the version goes.
+    let right = if left.chars().count() + right_w + 2 > cols { keys.to_string() } else { format!("{keys}   {version}") };
+    let pad = cols.saturating_sub(left.chars().count() + crust::display_width(&right)).max(1);
     let mut bar = Pane::new(1, 1, cols as u16, 1, 255, 236);
     bar.wrap = false;
     bar.scroll = false;
-    bar.set_text(&format!("{left}{}{keys}   {version}", " ".repeat(pad)));
+    bar.set_text(&format!("{left}{}{right}", " ".repeat(pad)));
     bar.refresh();
+}
+
+/// The facts that fit beside `right_w` columns. A narrow window loses
+/// the app's name first, then facts from the end, so the time stays.
+fn bar_left(cols: usize, mut facts: Vec<String>, right_w: usize) -> String {
+    let mut left = format!(" {}", facts.join("   "));
+    let mut name = true;
+    while facts.len() > 1 && left.chars().count() + right_w + 2 > cols {
+        if std::mem::take(&mut name) { facts.remove(0); } else { facts.pop(); }
+        left = format!(" {}", facts.join("   "));
+    }
+    left
 }
 
 fn footer(cols: usize, rows: usize, text: &str) {
@@ -747,6 +757,15 @@ fn png(args: &[String], out: Option<&String>) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_narrow_bar_keeps_the_time() {
+        let facts = || vec!["Earth".to_string(), "66 million years ago".to_string(), "Cretaceous period".to_string()];
+        assert_eq!(bar_left(200, facts(), 60), " Earth   66 million years ago   Cretaceous period");
+        assert_eq!(bar_left(110, facts(), 60), " 66 million years ago   Cretaceous period");
+        assert_eq!(bar_left(90, facts(), 60), " 66 million years ago");
+        assert_eq!(bar_left(40, facts(), 60), " 66 million years ago");
+    }
 
     #[test]
     fn a_year_with_an_event_turns_the_globe_to_it() {

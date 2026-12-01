@@ -1,6 +1,6 @@
 [package]
 name = "earth"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 authors = ["Geir Isene <g@isene.com>"]
 description = "The Earth through 4.5 billion years: drifting continents, impacts, extinctions, the spread of people, empires, and this week's earthquakes. Built on crust and glow."
