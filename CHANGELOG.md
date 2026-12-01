@@ -11,3 +11,4 @@
   from 3400 BC.
 - The week's earthquakes from the USGS.
 - `/` finds an event or a time; `Ctrl+A` opens a Claude session.
+- Runs in a web page too, without the earthquakes and Claude.

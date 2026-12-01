@@ -5,6 +5,7 @@
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
+#[cfg(not(target_os = "wasi"))]
 const URL: &str = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson";
 /// A copy younger than this is used as it is.
 const FRESH: Duration = Duration::from_secs(30 * 60);
@@ -36,6 +37,7 @@ pub fn cached() -> (Vec<Quake>, bool) {
 }
 
 /// Ask the USGS for the week's quakes and keep the answer.
+#[cfg(not(target_os = "wasi"))]
 pub fn fetch() -> Result<Vec<Quake>, String> {
     let agent = ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(20))
@@ -48,6 +50,12 @@ pub fn fetch() -> Result<Vec<Quake>, String> {
     if let Some(dir) = path.parent() { let _ = std::fs::create_dir_all(dir); }
     let _ = std::fs::write(&path, &text);
     Ok(quakes)
+}
+
+/// A web page has no network.
+#[cfg(target_os = "wasi")]
+pub fn fetch() -> Result<Vec<Quake>, String> {
+    Err("there is no network in a web page".into())
 }
 
 /// The quakes in a USGS GeoJSON feed, biggest first.

@@ -161,48 +161,52 @@ pub fn paint(scene: &Scene, cols: usize, rows: usize, cell: Option<(u16, u16)>) 
         }).collect()
     }).unwrap_or_default();
 
-    // The surface, a band of rows per core.
-    let cores = std::thread::available_parallelism().map_or(4, |n| n.get()).min(16);
+    // The surface, a band of rows per core. A web page has one thread.
+    let cores = if cfg!(target_os = "wasi") { 1 } else { std::thread::available_parallelism().map_or(4, |n| n.get()).min(16) };
     let band = h.div_ceil(cores).max(1);
-    std::thread::scope(|s| {
-        for (k, (px, idb)) in c.rgba.chunks_mut(band * w * 4).zip(ids.chunks_mut(band * w)).enumerate() {
-            let (map, basis, scene, tints) = (&map, &basis, scene, &tints);
-            s.spawn(move || {
-                for (j, (row, idrow)) in px.chunks_mut(w * 4).zip(idb.chunks_mut(w)).enumerate() {
-                    let py = k * band + j;
-                    let y = (cy - py as f32 - 0.5) / r;
-                    for (px_x, (p, id)) in row.chunks_mut(4).zip(idrow.iter_mut()).enumerate() {
-                        let x = (px_x as f32 + 0.5 - cx) / r;
-                        let rr = x * x + y * y;
-                        if rr > 1.0 {
-                            // A thin glow of air round the edge.
-                            let d = rr.sqrt() - 1.0;
-                            let a = (1.0 - d / 0.035).clamp(0.0, 1.0).powi(2) * 0.8;
-                            p.copy_from_slice(&[(70.0 * a) as u8, (130.0 * a) as u8, (255.0 * a) as u8, 255]);
-                            continue;
+    let paint_band = |k: usize, px: &mut [u8], idb: &mut [u16]| {
+        for (j, (row, idrow)) in px.chunks_mut(w * 4).zip(idb.chunks_mut(w)).enumerate() {
+            let py = k * band + j;
+            let y = (cy - py as f32 - 0.5) / r;
+            for (px_x, (p, id)) in row.chunks_mut(4).zip(idrow.iter_mut()).enumerate() {
+                let x = (px_x as f32 + 0.5 - cx) / r;
+                let rr = x * x + y * y;
+                if rr > 1.0 {
+                    // A thin glow of air round the edge.
+                    let d = rr.sqrt() - 1.0;
+                    let a = (1.0 - d / 0.035).clamp(0.0, 1.0).powi(2) * 0.8;
+                    p.copy_from_slice(&[(70.0 * a) as u8, (130.0 * a) as u8, (255.0 * a) as u8, 255]);
+                    continue;
+                }
+                let z = (1.0 - rr).sqrt();
+                let (lat, lon) = basis.place(x, y, z);
+                let (mut col, is_land) = surface(&map, scene.ago, lat, lon);
+                if let Some(b) = scene.borders {
+                    if let Some(i) = b.at(lat, lon) {
+                        *id = i as u16 + 1;
+                        if is_land {
+                            col = mix(col, tints[i], 0.42);
                         }
-                        let z = (1.0 - rr).sqrt();
-                        let (lat, lon) = basis.place(x, y, z);
-                        let (mut col, is_land) = surface(map, scene.ago, lat, lon);
-                        if let Some(b) = scene.borders {
-                            if let Some(i) = b.at(lat, lon) {
-                                *id = i as u16 + 1;
-                                if is_land {
-                                    col = mix(col, tints[i], 0.42);
-                                }
-                            }
-                        }
-                        // Lit from over the viewer's left shoulder, with air at the rim.
-                        let light = (0.62 + 0.48 * (-0.42 * x + 0.42 * y + 0.80 * z)).clamp(0.3, 1.1);
-                        let haze = 0.4 * (1.0 - z).powi(3);
-                        let col = mix(scale(col, light), (110.0, 160.0, 255.0), haze);
-                        let to = |v: f32| knee(v).round().clamp(0.0, 255.0) as u8;
-                        p.copy_from_slice(&[to(col.0), to(col.1), to(col.2), 255]);
                     }
                 }
-            });
+                // Lit from over the viewer's left shoulder, with air at the rim.
+                let light = (0.62 + 0.48 * (-0.42 * x + 0.42 * y + 0.80 * z)).clamp(0.3, 1.1);
+                let haze = 0.4 * (1.0 - z).powi(3);
+                let col = mix(scale(col, light), (110.0, 160.0, 255.0), haze);
+                let to = |v: f32| knee(v).round().clamp(0.0, 255.0) as u8;
+                p.copy_from_slice(&[to(col.0), to(col.1), to(col.2), 255]);
+            }
         }
-    });
+    };
+    let bands = c.rgba.chunks_mut(band * w * 4).zip(ids.chunks_mut(band * w)).enumerate();
+    if cores == 1 {
+        for (k, (px, idb)) in bands { paint_band(k, px, idb); }
+    } else {
+        let paint_band = &paint_band;
+        std::thread::scope(|s| {
+            for (k, (px, idb)) in bands { s.spawn(move || paint_band(k, px, idb)); }
+        });
+    }
 
     // Borders where the state changes from one pixel to the next.
     if scene.borders.is_some() {

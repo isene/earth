@@ -12,7 +12,20 @@ mod world;
 
 use std::sync::mpsc;
 
-use crust::{style, Crust, Input, Pane, Wake};
+use crust::{style, Crust, Input, Pane};
+#[cfg(not(target_os = "wasi"))]
+use crust::Wake;
+
+/// A web page runs one thread, so nothing there wakes the key wait.
+#[cfg(target_os = "wasi")]
+struct Wake;
+#[cfg(target_os = "wasi")]
+impl Wake {
+    fn new() -> Option<Wake> { None }
+    fn drain(&mut self) {}
+    fn waker(&self) -> Wake { Wake }
+    fn wake(&self) {}
+}
 
 use globe::{Scene, View};
 use quakes::Quake;
@@ -102,7 +115,9 @@ fn main() {
     Crust::set_app_identity("Earth");
     Crust::clear_screen();
     let mut wake = Wake::new();
-    let mut fetch: Option<Fetch> = if fresh { None } else { Some(start_fetch(&wake)) };
+    // A web page has no network, so no earthquakes there.
+    let online = cfg!(not(target_os = "wasi"));
+    let mut fetch: Option<Fetch> = if fresh || !online { None } else { Some(start_fetch(&wake)) };
     let mut images: Option<glow::Display> = None;
     render(&st, None, &mut images);
     loop {
@@ -142,6 +157,7 @@ fn main() {
             "S-UP" => st.view.turn(0.0, 10.0),
             "S-DOWN" => st.view.turn(0.0, -10.0),
             "s" => st.states_on = !st.states_on,
+            "r" if !online => note = Some("A web page has no network; earth on your own machine shows this week's earthquakes".into()),
             "r" => {
                 if fetch.is_none() { fetch = Some(start_fetch(&wake)); }
                 note = Some("Asking the USGS for the week's earthquakes".into());
@@ -149,7 +165,7 @@ fn main() {
             "/" => note = search(&mut st),
             // Ctrl+A, as in every Fe2O3 app: a Claude session about what
             // the globe shows.
-            "C-A" => {
+            "C-A" if crust::CLAUDE => {
                 if let Some(d) = images.as_mut() { d.clear_all(); }
                 let intro = "I am in earth, my app that shows the Earth through 4.5 billion years: \
                              drifting continents, impacts, extinctions, people and empires.";
@@ -646,13 +662,20 @@ fn timeline(st: &State, cols: usize) -> Vec<String> {
     vec![top, band]
 }
 
+/// The keys this build can honour: a web page has no network and no Claude.
+const KEYS: &str = if crust::CLAUDE {
+    "PgUp PgDn ten times as far   Home End start, today   s states   r earthquakes   Ctrl+A Claude"
+} else {
+    "PgUp PgDn ten times as far   Home End start, today   s states"
+};
+
 fn footer_text(st: &State) -> String {
     match st.sel {
         Some(i) => {
             let e = &world::events()[i];
             format!("{}  {}", style::rgb(&e.title, Some(world::kind_colour(e.kind)), None, "b"), style::fg(&e.text, 250))
         }
-        None => style::fg("PgUp PgDn ten times as far   Home End start, today   s states   r earthquakes   Ctrl+A Claude", 245),
+        None => style::fg(KEYS, 245),
     }
 }
 
