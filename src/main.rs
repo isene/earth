@@ -506,7 +506,11 @@ fn render(st: &State, note: Option<&str>, images: &mut Option<glow::Display>) {
     main.wrap = false;
     main.scroll = false;
     if d.real_pixels() {
-        let (canvas, labels) = globe::paint(&scene, gw, gh, None);
+        let (mut canvas, labels) = globe::paint(&scene, gw, gh, None);
+        // Holes where the labels go, so the text shows through.
+        for (row, col, text) in &labels {
+            canvas.hole(*row, *col, crust::display_width(&crust::strip_ansi(text)));
+        }
         main.set_text(&label_text(&labels, gw, gh));
         main.refresh();
         d.swap_canvas(&canvas, 1, 2);

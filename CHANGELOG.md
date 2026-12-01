@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (2026-12-01)
+
+- `earth --png` keeps the picture whole under the labels. Before, each
+  label left an empty dark bar where the terminal would print its text.
+
 ## 0.2.1 (2026-12-01)
 
 - `earth --find TEXT` opens on an event or a time, as `/` does:

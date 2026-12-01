@@ -354,9 +354,6 @@ pub fn paint(scene: &Scene, cols: usize, rows: usize, cell: Option<(u16, u16)>) 
             }
         }
     }
-    for (row, col, text) in &labels {
-        c.hole(*row, *col, crust::display_width(&crust::strip_ansi(text)));
-    }
     (c, labels)
 }
 
@@ -499,6 +496,15 @@ mod tests {
         let scene = Scene { ago: (2026 - 117) as f64, view: View::at(41.9, 12.5), borders: Some(&b), quakes: &[], sel: None };
         let (_, labels) = paint(&scene, 120, 50, Some((10, 20)));
         assert!(labels.iter().any(|(_, _, t)| t.contains("Roman Empire")), "{:?}", labels.iter().map(|l| crust::strip_ansi(&l.2)).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn labels_leave_the_picture_whole_for_png() {
+        let b = world::borders(117);
+        let scene = Scene { ago: (2026 - 117) as f64, view: View::at(41.9, 12.5), borders: Some(&b), quakes: &[], sel: None };
+        let (c, labels) = paint(&scene, 120, 50, Some((10, 20)));
+        assert!(!labels.is_empty());
+        assert!(c.rgba.chunks(4).all(|p| p[3] == 255), "a label punched a hole");
     }
 
     #[test]
