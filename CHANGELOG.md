@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-01)
+
+- `+` and `-` zoom in and out, up to eight times, to see small states.
+  Zoomed in, the borders are drawn finer, more states get their names,
+  and `Shift` and the arrows turn the globe in smaller steps.
+- `earth --png` takes `--zoom N`.
+
 ## 0.1.2 (2026-12-01)
 
 - A narrow window keeps the time in the top bar and drops the name

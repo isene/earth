@@ -8,14 +8,50 @@ use crust::style;
 use crate::quakes::Quake;
 use crate::world::{self, Borders, Deep, Grid};
 
-/// Where the globe looks: the place at its centre.
+/// Where the globe looks: the place at its centre, and how close.
 #[derive(Clone, Copy, Debug)]
-pub struct View { pub lat: f32, pub lon: f32 }
+pub struct View { pub lat: f32, pub lon: f32, pub zoom: f32 }
+
+/// The closest zoom. Closer than this, the coasts show the steps of the
+/// quarter-degree map under them.
+pub const ZOOM_MAX: f32 = 8.0;
 
 impl View {
+    pub fn at(lat: f32, lon: f32) -> View {
+        View { lat, lon, zoom: 1.0 }
+    }
+
+    /// Turn the globe. Zoomed in, a step turns it less, so a step moves
+    /// the picture about as far on screen at every zoom.
     pub fn turn(&mut self, dlon: f32, dlat: f32) {
-        self.lon = (self.lon + dlon + 540.0).rem_euclid(360.0) - 180.0;
-        self.lat = (self.lat + dlat).clamp(-80.0, 80.0);
+        self.lon = (self.lon + dlon / self.zoom + 540.0).rem_euclid(360.0) - 180.0;
+        self.lat = (self.lat + dlat / self.zoom).clamp(-80.0, 80.0);
+    }
+
+    /// Twice as close, or twice as far.
+    pub fn zoom_by(&mut self, f: f32) {
+        self.zoom = (self.zoom * f).clamp(1.0, ZOOM_MAX);
+    }
+
+    /// The part of the globe the border grid needs: the whole world
+    /// zoomed out, the part in view and finer zoomed in.
+    pub fn area(&self) -> world::Area {
+        if self.zoom <= 1.0 {
+            return world::Area::WORLD;
+        }
+        let k = (4.0 * self.zoom).min(64.0);
+        // How far from the centre the corners of the window can reach,
+        // in degrees round the globe. A window is at most about three
+        // globe radii from corner to corner.
+        let a = (3.0 / self.zoom).min(1.0).asin().to_degrees() + 2.0;
+        let north = (self.lat + a).min(90.0);
+        let south = (self.lat - a).max(-90.0);
+        let s = a.to_radians().sin() / self.lat.to_radians().cos();
+        if a >= 90.0 || s >= 1.0 || north >= 89.0 || south <= -89.0 {
+            return world::Area { north, south, west: -180.0, span: 360.0, k };
+        }
+        let half = s.asin().to_degrees() + 2.0;
+        world::Area { north, south, west: self.lon - half, span: 2.0 * half, k }
     }
 }
 
@@ -147,7 +183,8 @@ fn polar_ice(ago: f64, lat: f32) -> bool {
 pub fn paint(scene: &Scene, cols: usize, rows: usize, cell: Option<(u16, u16)>) -> (glow::Canvas, Vec<(usize, usize, String)>) {
     let mut c = glow::Canvas::sized(cols as u16, rows as u16, cell);
     let (w, h) = (c.w, c.h);
-    let r = (w.min(h) as f32 / 2.0 * 0.92).max(2.0);
+    let fit = (w.min(h) as f32 / 2.0 * 0.92).max(2.0);
+    let r = fit * scene.view.zoom;
     let (cx, cy) = (w as f32 / 2.0, h as f32 / 2.0);
     let map = Map::at(scene.ago);
     let basis = Basis::new(scene.view);
@@ -221,7 +258,8 @@ pub fn paint(scene: &Scene, cols: usize, rows: usize, cell: Option<(u16, u16)>) 
         }
     }
 
-    let unit = (r / 400.0).max(0.5) as f64;
+    // Marks and lines keep their size when the globe is zoomed.
+    let unit = (fit / 400.0).max(0.5) as f64;
     let to_screen = |lat: f32, lon: f32| -> Option<(f64, f64, f32)> {
         let (x, y, z) = basis.screen(lat, lon);
         if z <= 0.0 { None } else { Some(((cx + x * r) as f64, (cy - y * r) as f64, z)) }
@@ -302,7 +340,7 @@ pub fn paint(scene: &Scene, cols: usize, rows: usize, cell: Option<(u16, u16)>) 
         let s = world::states();
         let mut named = 0;
         for &i in &b.shown {
-            if named >= 14 { break; }
+            if named >= (14.0 * scene.view.zoom.sqrt()) as usize { break; }
             let shape = &s.shapes[i];
             let Some((x, y, z)) = to_screen(shape.label.0, shape.label.1) else { continue };
             if z < 0.25 { continue; }
@@ -431,7 +469,7 @@ mod tests {
 
     #[test]
     fn the_centre_of_the_globe_is_the_place_looked_at() {
-        let b = Basis::new(View { lat: 60.0, lon: 10.0 });
+        let b = Basis::new(View::at(60.0, 10.0));
         let (lat, lon) = b.place(0.0, 0.0, 1.0);
         assert!((lat - 60.0).abs() < 1e-3 && (lon - 10.0).abs() < 1e-3);
         let (x, y, z) = b.screen(70.0, 10.0);
@@ -442,7 +480,7 @@ mod tests {
 
     #[test]
     fn today_the_atlantic_is_blue_and_the_sahara_is_sand() {
-        let scene = Scene { ago: 0.0, view: View { lat: 20.0, lon: -20.0 }, borders: None, quakes: &[], sel: None };
+        let scene = Scene { ago: 0.0, view: View::at(20.0, -20.0), borders: None, quakes: &[], sel: None };
         let (c, _) = paint(&scene, 80, 40, Some((10, 20)));
         assert_eq!((c.w, c.h), (800, 800));
         // The centre looks at 20 N 20 W, open Atlantic.
@@ -458,14 +496,14 @@ mod tests {
     #[test]
     fn rome_is_tinted_and_named_in_117() {
         let b = world::borders(117);
-        let scene = Scene { ago: (2026 - 117) as f64, view: View { lat: 41.9, lon: 12.5 }, borders: Some(&b), quakes: &[], sel: None };
+        let scene = Scene { ago: (2026 - 117) as f64, view: View::at(41.9, 12.5), borders: Some(&b), quakes: &[], sel: None };
         let (_, labels) = paint(&scene, 120, 50, Some((10, 20)));
         assert!(labels.iter().any(|(_, _, t)| t.contains("Roman Empire")), "{:?}", labels.iter().map(|l| crust::strip_ansi(&l.2)).collect::<Vec<_>>());
     }
 
     #[test]
     fn half_blocks_fill_the_box() {
-        let scene = Scene { ago: 66e6, view: View { lat: 20.0, lon: -60.0 }, borders: None, quakes: &[], sel: Some(0) };
+        let scene = Scene { ago: 66e6, view: View::at(20.0, -60.0), borders: None, quakes: &[], sel: Some(0) };
         let (c, labels) = paint(&scene, 60, 20, Some((1, 2)));
         let lines = half_blocks(&c, &labels);
         assert_eq!(lines.len(), 20);
@@ -478,6 +516,33 @@ mod tests {
         assert!((log_age(0.0) - 1.0).abs() < 1e-9);
         for ago in [66e6, 1e3, 4e9] {
             assert!((from_log(log_age(ago)) - ago).abs() / ago < 1e-6);
+        }
+    }
+
+    #[test]
+    fn zoom_doubles_and_stops_at_both_ends() {
+        let mut v = View::at(0.0, 0.0);
+        v.zoom_by(0.5);
+        assert_eq!(v.zoom, 1.0);
+        for _ in 0..5 { v.zoom_by(2.0); }
+        assert_eq!(v.zoom, ZOOM_MAX);
+        let before = v.lon;
+        v.turn(15.0, 0.0);
+        assert!((v.lon - before - 15.0 / ZOOM_MAX).abs() < 1e-4, "a step turns less when zoomed in");
+    }
+
+    #[test]
+    fn a_zoomed_grid_finds_the_same_states_as_the_whole_one() {
+        let st = world::states();
+        let name = |b: &world::Borders, lat: f32, lon: f32| b.at(lat, lon).map(|i| st.names[st.shapes[b.shown[i]].name as usize].clone());
+        let whole = world::borders(1914);
+        // Rome, Paris, and Siberia seen from across the date line.
+        for (lat, lon, from) in [(41.9, 12.5, 12.5), (48.8, 2.3, 2.3), (66.0, 179.0, -178.0), (66.0, 175.0, 175.0)] {
+            let mut v = View::at(lat, from);
+            v.zoom_by(8.0);
+            let near = world::borders_in(1914, v.area());
+            assert!(name(&whole, lat, lon).is_some(), "{lat},{lon} is in a state");
+            assert_eq!(name(&near, lat, lon), name(&whole, lat, lon), "{lat},{lon}");
         }
     }
 }

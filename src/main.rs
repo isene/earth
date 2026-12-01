@@ -60,8 +60,9 @@ impl State {
         match if self.states_on { self.year() } else { None } {
             None => self.borders = None,
             Some(y) => {
-                if self.borders.as_ref().map(|b| b.year) != Some(y) {
-                    self.borders = Some(world::borders(y));
+                let area = self.view.area();
+                if self.borders.as_ref().map(|b| (b.year, b.area)) != Some((y, area)) {
+                    self.borders = Some(world::borders_in(y, area));
                 }
             }
         }
@@ -79,7 +80,7 @@ impl State {
         self.ago = e.ago;
         self.sel = Some(i);
         if let Some((lat, lon)) = e.place(e.ago) {
-            self.view = View { lat: lat.clamp(-60.0, 60.0), lon };
+            self.view = View { lat: lat.clamp(-60.0, 60.0), lon, zoom: self.view.zoom };
         }
     }
 }
@@ -109,7 +110,7 @@ fn main() {
     }
 
     let (quakes, fresh) = quakes::cached();
-    let mut st = State { ago: 0.0, view: View { lat: 20.0, lon: 20.0 }, sel: None, quakes, states_on: true, borders: None };
+    let mut st = State { ago: 0.0, view: View::at(20.0, 20.0), sel: None, quakes, states_on: true, borders: None };
     st.settle();
     Crust::init();
     Crust::set_app_identity("Earth");
@@ -156,6 +157,8 @@ fn main() {
             "S-RIGHT" => st.view.turn(15.0, 0.0),
             "S-UP" => st.view.turn(0.0, 10.0),
             "S-DOWN" => st.view.turn(0.0, -10.0),
+            "+" | "=" => st.view.zoom_by(2.0),
+            "-" => st.view.zoom_by(0.5),
             "s" => st.states_on = !st.states_on,
             "r" if !online => note = Some("A web page has no network; earth on your own machine shows this week's earthquakes".into()),
             "r" => {
@@ -492,6 +495,9 @@ fn render(st: &State, note: Option<&str>, images: &mut Option<glow::Display>) {
     if let Some(s) = world::spans_at(st.ago).last() {
         facts.push(format!("{} {}", s.name, level_name(s.level)));
     }
+    if st.view.zoom > 1.0 {
+        facts.insert(2, format!("zoom {}×", st.view.zoom));
+    }
     header(cols, facts, "←→ time   ↑↓ events   ⇧+arrows turn   / find   q quit");
 
     let scene = Scene { ago: st.ago, view: st.view, borders: st.borders.as_ref(), quakes: &st.quakes, sel: st.sel };
@@ -671,9 +677,9 @@ fn timeline(st: &State, cols: usize) -> Vec<String> {
 
 /// The keys this build can honour: a web page has no network and no Claude.
 const KEYS: &str = if crust::CLAUDE {
-    "PgUp PgDn ten times as far   Home End start, today   s states   r earthquakes   Ctrl+A Claude"
+    "PgUp PgDn ten times as far   Home End start, today   + - zoom   s states   r earthquakes   Ctrl+A Claude"
 } else {
-    "PgUp PgDn ten times as far   Home End start, today   s states"
+    "PgUp PgDn ten times as far   Home End start, today   + - zoom   s states"
 };
 
 fn footer_text(st: &State) -> String {
@@ -727,7 +733,7 @@ fn footer(cols: usize, rows: usize, text: &str) {
 fn png(args: &[String], out: Option<&String>) -> i32 {
     let Some(out) = out else { eprintln!("--png needs a file name"); return 2 };
     let flag = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1));
-    let mut st = State { ago: 0.0, view: View { lat: 20.0, lon: 20.0 }, sel: None, quakes: quakes::cached().0, states_on: true, borders: None };
+    let mut st = State { ago: 0.0, view: View::at(20.0, 20.0), sel: None, quakes: quakes::cached().0, states_on: true, borders: None };
     if let Some(w) = flag("--when") {
         match parse_when(w) { Some(a) => st.go(a), None => { eprintln!("no such time: {w}"); return 2; } }
     }
@@ -736,7 +742,10 @@ fn png(args: &[String], out: Option<&String>) -> i32 {
     }
     if let Some(at) = flag("--at") {
         let mut p = at.split(',').filter_map(|x| x.trim().parse::<f32>().ok());
-        if let (Some(lat), Some(lon)) = (p.next(), p.next()) { st.view = View { lat, lon }; }
+        if let (Some(lat), Some(lon)) = (p.next(), p.next()) { st.view = View { lat, lon, zoom: st.view.zoom }; }
+    }
+    if let Some(z) = flag("--zoom").and_then(|z| z.parse::<f32>().ok()) {
+        st.view.zoom_by(z);
     }
     let (cols, rows) = flag("--size").and_then(|s| {
         let (a, b) = s.split_once('x')?;
@@ -769,7 +778,7 @@ mod tests {
 
     #[test]
     fn a_year_with_an_event_turns_the_globe_to_it() {
-        let mut st = State { ago: 0.0, view: View { lat: 0.0, lon: -90.0 }, sel: None, quakes: Vec::new(), states_on: true, borders: None };
+        let mut st = State { ago: 0.0, view: View::at(0.0, -90.0), sel: None, quakes: Vec::new(), states_on: true, borders: None };
         assert!(seek(&mut st, "1279").is_none());
         let i = st.sel.expect("1279 AD has an event");
         let (_, lon) = world::events()[i].place(st.ago).expect("the event has a place");
@@ -817,7 +826,7 @@ mod tests {
         let i = find("chicxulub").expect("Chicxulub");
         assert_eq!(ev[i].ago, 66e6);
         assert!(find("mjolnir").is_some());
-        let mut st = State { ago: 0.0, view: View { lat: 0.0, lon: 0.0 }, sel: None, quakes: Vec::new(), states_on: true, borders: None };
+        let mut st = State { ago: 0.0, view: View::at(0.0, 0.0), sel: None, quakes: Vec::new(), states_on: true, borders: None };
         let last = before(&st).unwrap();
         assert_eq!(last, ev.len() - 1);
         st.jump(i);
@@ -832,7 +841,7 @@ mod tests {
 
     #[test]
     fn the_panel_and_timeline_fit() {
-        let st = State { ago: 66e6, view: View { lat: 0.0, lon: 0.0 }, sel: find("chicxulub"), quakes: Vec::new(), states_on: true, borders: None };
+        let st = State { ago: 66e6, view: View::at(0.0, 0.0), sel: find("chicxulub"), quakes: Vec::new(), states_on: true, borders: None };
         let p = panel(&st, 40, 30);
         assert!(p.len() <= 30);
         assert!(p.iter().all(|l| crust::display_width(l) <= 41), "{p:?}");

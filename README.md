@@ -57,6 +57,7 @@ Homo sapiens into America:
 | `Home` `End` | the Earth forming / today |
 | `↑` `↓` | the event before / after, with the globe turned to it |
 | `Shift` + arrows | turn the globe |
+| `+` `-` | zoom in / out, up to eight times, with finer borders and more names |
 | `/` | find an event (`chicxulub`, `toba`, `rome`) or a time (`66 Ma`, `300 ka`, `500 BC`, `1492`) |
 | `s` | the states of history on / off |
 | `r` | fetch the week's earthquakes again |
@@ -113,7 +114,8 @@ cargo build --release
 ```
 
 `earth --png FILE --when 66Ma --size 120x50` writes a globe to a PNG
-file, with `--find TEXT` for an event and `--at LAT,LON` to turn it.
+file, with `--find TEXT` for an event, `--at LAT,LON` to turn it and
+`--zoom N` to come closer.
 
 ## Credits
 

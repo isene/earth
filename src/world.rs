@@ -572,22 +572,40 @@ impl Reader<'_> {
     fn u32(&mut self) -> u32 { let s = self.take(4); if s.len() == 4 { u32::from_le_bytes([s[0], s[1], s[2], s[3]]) } else { 0 } }
 }
 
-/// The states on the map in `year`, as a grid at a quarter degree that
-/// holds 1 + the index into the returned list of shapes (0 for none).
-pub struct Borders { pub year: i32, pub ids: Vec<u16>, pub shown: Vec<usize> }
+/// The part of the globe a border grid covers, and its fineness in
+/// cells per degree. Zoomed out it is the whole world at a quarter
+/// degree; zoomed in it is the part in view, finer.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Area { pub north: f32, pub south: f32, pub west: f32, pub span: f32, pub k: f32 }
 
-pub const BW: usize = 1440;
-pub const BH: usize = 720;
+impl Area {
+    pub const WORLD: Area = Area { north: 90.0, south: -90.0, west: -180.0, span: 360.0, k: 4.0 };
 
+    fn rows(&self) -> usize { ((self.north - self.south) * self.k).round().max(1.0) as usize }
+    fn cols(&self) -> usize { (self.span * self.k).round().max(1.0) as usize }
+}
+
+/// The states on the map in `year`, as a grid over `area` that holds
+/// 1 + the index into the returned list of shapes (0 for none).
+pub struct Borders { pub year: i32, pub area: Area, pub ids: Vec<u16>, pub shown: Vec<usize> }
+
+#[cfg(test)]
 pub fn borders(year: i32) -> Borders {
+    borders_in(year, Area::WORLD)
+}
+
+pub fn borders_in(year: i32, area: Area) -> Borders {
     let st = states();
     let y = year.clamp(FIRST_YEAR, 2024) as i16;
     let mut shown: Vec<usize> = (0..st.shapes.len()).filter(|&i| st.shapes[i].from <= y && y <= st.shapes[i].to).collect();
     // Big ones first, so a small state inside a big one stays on top.
     shown.sort_by(|&a, &b| st.shapes[b].area.cmp(&st.shapes[a].area));
-    let mut ids = vec![0u16; BW * BH];
-    let mut xs: Vec<f32> = Vec::new();
-    for (k, &i) in shown.iter().enumerate() {
+    let (rows, cols, k) = (area.rows(), area.cols(), area.k);
+    let whole = area.span >= 360.0;
+    let mut ids = vec![0u16; rows * cols];
+    // Where each row's middle line crosses the outline, row by row.
+    let mut cross: Vec<Vec<f32>> = vec![Vec::new(); rows];
+    for (n, &i) in shown.iter().enumerate() {
         let s = &st.shapes[i];
         let (mut lo, mut hi) = (f32::MAX, f32::MIN);
         let (mut south, mut north) = (90f32, -90f32);
@@ -597,42 +615,73 @@ pub fn borders(year: i32) -> Borders {
                 south = south.min(y); north = north.max(y);
             }
         }
-        let r0 = (((90.0 - north) * 4.0 - 0.5).floor().max(0.0)) as usize;
-        let r1 = (((90.0 - south) * 4.0 - 0.5).ceil() as usize).min(BH - 1);
-        for row in r0..=r1 {
-            let lat = 90.0 - (row as f32 + 0.5) / 4.0;
-            xs.clear();
-            for r in &s.rings {
-                let n = r.len();
-                for j in 0..n {
-                    let (x0, y0) = r[j];
-                    let (x1, y1) = r[(j + 1) % n];
+        if north < area.south || south > area.north { continue; }
+        if !whole {
+            // Outside the strip of longitude, shifted either way round.
+            let hit = [-360.0, 0.0, 360.0].iter().any(|o| hi + o >= area.west && lo + o <= area.west + area.span);
+            if !hit { continue; }
+        }
+        let r0 = (((area.north - north) * k - 0.5).floor().max(0.0)) as usize;
+        let r1 = (((area.north - south) * k - 0.5).ceil().max(0.0) as usize).min(rows - 1);
+        if r0 > r1 { continue; }
+        for row in &mut cross[r0..=r1] { row.clear(); }
+        for r in &s.rings {
+            let m = r.len();
+            for j in 0..m {
+                let (x0, y0) = r[j];
+                let (x1, y1) = r[(j + 1) % m];
+                if y0 == y1 { continue; }
+                // Only the rows whose middle line this edge crosses.
+                let (top, bot) = (y0.max(y1), y0.min(y1));
+                let a = (((area.north - top) * k - 0.5).ceil().max(r0 as f32)) as usize;
+                let b = (((area.north - bot) * k - 0.5).floor().min(r1 as f32)).max(-1.0) as i64;
+                for row in a as i64..=b {
+                    let lat = area.north - (row as f32 + 0.5) / k;
                     if (y0 > lat) != (y1 > lat) {
-                        xs.push(x0 + (lat - y0) / (y1 - y0) * (x1 - x0));
+                        cross[row as usize].push(x0 + (lat - y0) / (y1 - y0) * (x1 - x0));
                     }
                 }
             }
+        }
+        for row in r0..=r1 {
+            let xs = &mut cross[row];
             xs.sort_by(f32::total_cmp);
             for pair in xs.chunks(2) {
                 if pair.len() < 2 { break; }
-                let c0 = ((pair[0] + 180.0) * 4.0 - 0.5).ceil() as i64;
-                let c1 = ((pair[1] + 180.0) * 4.0 - 0.5).floor() as i64;
-                for c in c0..=c1 {
-                    ids[row * BW + c.rem_euclid(BW as i64) as usize] = k as u16 + 1;
+                let c0 = ((pair[0] - area.west) * k - 0.5).ceil() as i64;
+                let c1 = ((pair[1] - area.west) * k - 0.5).floor() as i64;
+                if whole {
+                    for c in c0..=c1 {
+                        ids[row * cols + c.rem_euclid(cols as i64) as usize] = n as u16 + 1;
+                    }
+                } else {
+                    let turn = (360.0 * k).round() as i64;
+                    for o in [-turn, 0, turn] {
+                        for c in (c0 + o).max(0)..=(c1 + o).min(cols as i64 - 1) {
+                            ids[row * cols + c as usize] = n as u16 + 1;
+                        }
+                    }
                 }
             }
         }
-        let _ = (lo, hi);
     }
-    Borders { year, ids, shown }
+    Borders { year, area, ids, shown }
 }
 
 impl Borders {
     /// The state at a place: an index into `shown`, if any.
     pub fn at(&self, lat: f32, lon: f32) -> Option<usize> {
-        let row = (((90.0 - lat) * 4.0) as usize).min(BH - 1);
-        let col = (((lon + 180.0) * 4.0) as i64).rem_euclid(BW as i64) as usize;
-        let v = self.ids[row * BW + col];
+        let a = &self.area;
+        let (rows, cols) = (a.rows(), a.cols());
+        let row = (((a.north - lat) * a.k).max(0.0) as usize).min(rows - 1);
+        let col = if a.span >= 360.0 {
+            (((lon - a.west) * a.k) as i64).rem_euclid(cols as i64) as usize
+        } else {
+            let c = ((lon - a.west).rem_euclid(360.0) * a.k) as usize;
+            if c >= cols { return None; }
+            c
+        };
+        let v = self.ids[row * cols + col];
         if v == 0 { None } else { Some(v as usize - 1) }
     }
 }
