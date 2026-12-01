@@ -1,6 +1,15 @@
 # earth
 
+<img src="img/earth.svg" align="left" width="150" height="150">
+
+![Rust](https://img.shields.io/badge/language-Rust-f74c00) ![License](https://img.shields.io/badge/license-Unlicense-green) ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS-blue) ![Stay Amazing](https://img.shields.io/badge/Stay-Amazing-important) [![Energy class A](https://raw.githubusercontent.com/isene/grade/HEAD/badges/A.svg "Energy class A")](https://github.com/isene/grade#grades-measured)
+
 The Earth through 4.5 billion years, in the terminal.
+
+[Try it in the browser](https://isene.org/fe2o3/try/app.html?a=earth), with
+no install (a web page has no network, so no earthquakes there).
+
+<br clear="left"/>
 
 ![Six globes, from the molten Earth to today](img/globes.jpg)
 
@@ -10,11 +19,34 @@ extinctions, people walk out of Africa, and empires grow and fall. Today's
 globe shows the earthquakes of the past week.
 
 In glass, or any terminal that shows images, the globe is real pixels;
-elsewhere each cell holds two.
+elsewhere each character cell shows two pixels, one above the other.
 
 Part of the [Fe₂O₃ suite](https://isene.org/fe2o3/). Built on
 [crust](https://github.com/isene/crust) (panes) and
 [glow](https://github.com/isene/glow) (pictures).
+
+## Screenshots
+
+Today, with the week's earthquakes as rings:
+
+![Today's Earth with the earthquakes of the week](img/screen-today.jpg)
+
+66 million years ago, the asteroid that ended the dinosaurs:
+
+![Chicxulub on the map of 66 million years ago](img/screen-chicxulub.jpg)
+
+20,000 years ago, at the peak of the last ice age, with the routes of
+Homo sapiens into America:
+
+![The ice sheets over North America 20,000 years ago](img/screen-iceage.jpg)
+
+1279 AD, the Mongol Empire and its neighbours:
+
+![The states of 1279 AD, with the Mongol Empire](img/screen-mongols.jpg)
+
+252 million years ago, Pangaea and the Great Dying:
+
+![Pangaea at the Great Dying, 252 million years ago](img/screen-pangaea.jpg)
 
 ## Keys
 
@@ -97,6 +129,12 @@ file, with `--find TEXT` for an event and `--at LAT,LON` to turn it.
 - Sea level in the ice ages: after Spratt and Lisiecki (2016).
 
 `tools/prep.py` builds the files in `data/` from these sources.
+
+## Energy
+
+The energy badge at the top works like the label on a fridge.
+[grade](https://github.com/isene/grade#grades-measured) measured earth while nobody used the laptop. It used under 0.1 mW, which is class A.
+The classes run from A, under 1 mW, to G, over 300 mW.
 
 ## License
 

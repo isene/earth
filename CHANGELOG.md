@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-01)
+
+- A search for a year that has an event, such as 1279, turns the globe
+  to that event.
+
 ## 0.1.0 (2026-12-01)
 
 - First release: a globe from 4.54 billion years ago to today, on a

@@ -326,12 +326,19 @@ fn search(st: &mut State) -> Option<String> {
     bar.wrap = false;
     bar.scroll = false;
     let query = bar.ask_or_cancel(" Find an event, or a time like 66 Ma or 500 BC: ", "")?;
+    seek(st, &query)
+}
+
+/// Go to the time or the event a search names. A time that is an
+/// event's time turns the globe to the event as well.
+fn seek(st: &mut State, query: &str) -> Option<String> {
     if query.trim().is_empty() { return None; }
-    if let Some(ago) = parse_when(&query) {
+    if let Some(ago) = parse_when(query) {
         st.go(ago);
+        if let Some(i) = st.sel { st.jump(i); }
         return None;
     }
-    match find(&query) {
+    match find(query) {
         Some(i) => { st.jump(i); None }
         None => Some(format!("Nothing found for {}", query.trim())),
     }
@@ -740,6 +747,16 @@ fn png(args: &[String], out: Option<&String>) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_year_with_an_event_turns_the_globe_to_it() {
+        let mut st = State { ago: 0.0, view: View { lat: 0.0, lon: -90.0 }, sel: None, quakes: Vec::new(), states_on: true, borders: None };
+        assert!(seek(&mut st, "1279").is_none());
+        let i = st.sel.expect("1279 AD has an event");
+        let (_, lon) = world::events()[i].place(st.ago).expect("the event has a place");
+        assert_eq!(st.view.lon, lon);
+        assert!(seek(&mut st, "no such thing at all").is_some());
+    }
 
     #[test]
     fn steps_land_on_round_numbers_and_come_back() {
