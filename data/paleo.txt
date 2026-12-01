@@ -1,0 +1,109 @@
+0	Holocene	42620
+5	Pliocene	40672
+10	middle Late Miocene	40900
+15	Middle Miocene	39552
+20	Early Miocene	40220
+25	Late Oligocene	38546
+30	Early Oligocene	38171
+35	Late Eocene	37029
+40	late Middle Eocene	37630
+45	early Middle Eocene	39164
+50	Early Eocene	37618
+55	Paleocene Eocene Boundary	38249
+60	Paleocene	38400
+65	KT Boundary	36358
+70	Late Cretaceous	33844
+75	Late Cretaceous	35370
+80	Late Cretaceous	34508
+85	Late Cretaceous	34238
+90	Mid Cretaceous	33624
+95	Mid Cretaceous	31667
+100	Early Cretaceous	26810
+105	Early Cretaceous	26900
+110	Early Cretaceous	26659
+115	Early Cretaceous	25925
+120	Early Cretaceous	24584
+125	Early Cretaceous	24541
+130	Early Cretaceous	24156
+135	Early Cretaceous	23483
+140	Early Cretaceous	21967
+145	Jurassic Cretaceous Boundary	21914
+150	Late Jurassic	21247
+155	Late Jurassic	20420
+160	Late Jurassic	18734
+165	Middle Jurassic	18933
+170	Middle Jurassic	19081
+175	Middle Jurassic	18626
+180	Early Jurassic	17885
+185	Early Jurassic	17996
+190	Early Jurassic	18103
+195	Early Jurassic	17666
+200	Late Triassic	16974
+205	Late Triassic	18128
+210	Late Triassic	18320
+215	Late Triassic	18475
+220	Late Triassic	17027
+225	Late Triassic	18190
+230	Late Triassic	17684
+235	Late Triassic	17303
+240	Middle Triassic	15226
+245	Middle Triassic	16212
+250	Permo Triassic Boundary	16450
+255	LatePermian	16582
+260	Middle Permian	15664
+265	Middle Permian	16230
+270	Middle Permian	16276
+275	Early Permian	16220
+280	Early Permian	15343
+285	Early Permian	15946
+290	Early Permian	15702
+295	Early Permian	15168
+300	Late Pennsylvanian	13534
+305	Late Pennsylvanian	14159
+310	Middle Pennsylvanian	13956
+315	EarlyMiddleCarboniferous	13682
+320	Early Pennsylvanian	12226
+325	Late Mississippian	13370
+330	Late Mississippian	13423
+335	Middle Mississippian	13533
+340	Middle Mississippian	12446
+345	Middle Mississippian	13340
+350	Early Mississippian	13334
+355	Early Mississippian	13258
+360	Devono Carboniferous Boundary	11959
+365	Late Devonian	13606
+370	Late Devonian	14267
+375	Late Devonian	14452
+380	Late Devonian	13619
+385.2	Middle Devonian	14395
+390.5	Middle Devonian	14204
+395	Early Devonian	13876
+400	Early Devonian	12609
+405	Early Devonian	13349
+410	Early Devonian	13593
+415	Early Devonian	13631
+420	Late Silurian	12905
+425	Late Silurian	13964
+430	Middle Silurian	13664
+435	Early Silurian	13578
+440	Early Silurian	11702
+445	Late Ordovician	12857
+450	Late Ordovician	13447
+455	Late Ordovician	14034
+460	Middle Ordovician	14161
+465	Middle Ordovician	14581
+470	Early Ordovician	14617
+475	Early Ordovician	14537
+480	Early Ordovician	14178
+485	Cambro Ordovician Boundary	14561
+490	Late Cambrian	14345
+495	Late Cambrian	13501
+500	late Middle Cambrian	12078
+505	late Middle Cambrian	12492
+510	early Middle Cambrian	12743
+515	early Middle Cambrian	12578
+520	Early Middle Cambrian boundary	11815
+525	Early Cambrian	12588
+530	Early Cambrian	12831
+535	Early Cambrian	12863
+540	Cambrian Precambrian boundary	12457

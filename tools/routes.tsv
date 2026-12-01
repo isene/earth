@@ -1,0 +1,47 @@
+# How Homo sapiens spread over the Earth: each place, the place people came
+# from, and when they arrived (years ago). Dates are rough; many are debated.
+# id	from	lat	lon	years	place
+africa		5.0	36.0	300000	East Africa
+cape	africa	-34.41	21.22	100000	Blombos, South Africa
+levant1	africa	32.67	34.97	120000	The Levant
+bab	africa	12.6	43.3	70000	Bab-el-Mandeb
+oman	bab	20.0	56.0	65000	Arabia
+india	oman	20.0	78.0	60000	India
+sunda	india	4.0	101.0	55000	South-east Asia
+timor	sunda	-9.0	125.0	52000	Timor
+sahul	timor	-12.5	133.0	50000	Northern Australia
+guinea	sahul	-6.0	145.0	49000	New Guinea
+mungo	sahul	-33.73	143.0	42000	Lake Mungo
+tasmania	mungo	-42.0	146.5	39000	Tasmania
+levant	bab	33.0	36.0	55000	The Levant
+balkan	levant	42.95	25.43	45000	The Balkans
+france	balkan	45.0	1.0	42000	France
+britain	france	51.0	-1.0	40000	Britain
+norway	britain	60.0	6.0	11000	Norway
+steppe	levant	42.0	65.0	45000	Central Asia
+ishim	steppe	57.7	71.2	45000	Western Siberia
+yana	ishim	70.7	135.4	32000	Arctic Siberia
+china	sunda	39.7	115.9	40000	Northern China
+japan	china	35.0	135.0	38000	Japan
+bering	yana	65.0	-170.0	20000	Beringia
+alaska	bering	64.0	-150.0	17000	Alaska
+coast	alaska	52.0	-130.0	16000	The Pacific coast
+calif	coast	35.0	-120.0	15500	California
+plains	calif	34.3	-103.3	13000	The Great Plains
+east	plains	40.3	-80.5	12500	Eastern North America
+mexico	calif	19.0	-99.0	15000	Mexico
+panama	mexico	9.0	-80.0	14800	Panama
+verde	panama	-41.5	-73.2	14500	Monte Verde
+fuego	verde	-54.0	-68.5	12000	Tierra del Fuego
+amazon	panama	-3.0	-60.0	13000	The Amazon
+greenland	east	70.0	-50.0	4500	Greenland
+taiwan	china	23.7	121.0	6000	Taiwan
+luzon	taiwan	15.0	121.0	4500	The Philippines
+lapita	luzon	-4.0	152.0	3300	The Bismarck Islands
+fiji	lapita	-17.8	178.0	3000	Fiji
+samoa	fiji	-13.8	-172.0	2800	Samoa
+tahiti	samoa	-17.6	-149.5	1000	Tahiti
+hawaii	tahiti	20.0	-157.0	900	Hawaii
+rapanui	tahiti	-27.1	-109.4	800	Rapa Nui
+aotearoa	tahiti	-41.0	174.0	750	New Zealand
+madagascar	sunda	-19.0	47.0	1500	Madagascar

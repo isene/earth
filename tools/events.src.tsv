@@ -1,0 +1,114 @@
+# when	kind	lat	lon	title	text
+# kind: w world, l life, x extinction, i impact, c climate, h humans, t history
+# when: 4.54Ga, 66Ma, 315ka, 3200BC, 1492AD. tools/prep.py adds where each place was on the old maps.
+4.54Ga	w			Earth forms	Dust and rock around the young Sun clump together into a planet of molten rock.
+4.51Ga	i			The Moon is born	A planet the size of Mars, called Theia, hits Earth. The Moon forms from the debris.
+4.4Ga	w	-26.1	117.0	First water	The oldest crystals ever found, from Jack Hills in Australia, show there was liquid water already.
+4.1Ga	i			Heavy bombardment	Asteroids may have rained down on Earth and the Moon for 300 million years.
+4.0Ga	w	65.17	-115.55	Oldest rock	The Acasta gneiss in northern Canada is the oldest rock still found on Earth.
+3.8Ga	l			Life begins	By now life has begun, as single cells in the sea. Nobody knows how.
+3.48Ga	l	-21.2	119.4	Oldest fossils	Mats of microbes in Western Australia leave layered mounds, the oldest widely accepted fossils.
+2.4Ga	l			Oxygen arrives	Microbes that live on sunlight fill the air with oxygen for the first time. Much other life may have died of it.
+2.4Ga	c			First Snowball	The Huronian ice age: ice may cover the whole Earth, on and off, for 300 million years.
+2.229Ga	i	-27.17	118.83	Yarrabubba	The oldest known crater, 70 km across, in Western Australia.
+2.023Ga	i	-27.0	27.5	Vredefort	The largest known crater, once about 250 km across, in South Africa.
+2.0Ga	l			Cells with a core	Cells with a nucleus appear around now. Every plant, fungus and animal comes from them.
+1.849Ga	i	46.6	-81.18	Sudbury	A crater 130 km across in Canada. Its rocks are mined for nickel.
+1.8Ga	w			Columbia	The continents gather into a supercontinent called Columbia, or Nuna.
+1.05Ga	l			Two sexes	Red algae called Bangiomorpha: the oldest known life with two sexes.
+1.1Ga	w			Rodinia	The continents gather into a new supercontinent, Rodinia. It breaks up 750 million years ago.
+720Ma	c			Snowball Earth	The Sturtian ice age: ice reaches the equator and stays for 60 million years.
+650Ma	c			Snowball again	The Marinoan ice age freezes the Earth over once more.
+580Ma	i	-32.02	135.45	Acraman	A crater 90 km across in South Australia. Its debris is found 300 km away.
+575Ma	l	46.63	-53.18	First big animals	Soft animals like fronds and discs live on the sea floor. Mistaken Point in Canada keeps them.
+539Ma	l			Cambrian explosion	Within 20 million years most groups of animals appear, many with shells and eyes.
+508Ma	l	51.43	-116.47	Burgess Shale	A mudslide buries strange sea animals in Canada so well that their soft parts survive.
+470Ma	l			Plants on land	The first plants, small like liverworts, creep out of the water. Until now the land had no plants.
+445Ma	x			End-Ordovician extinction	Ice spreads from the South Pole and the seas cool. About 85 of every 100 sea species die.
+385Ma	l	42.39	-74.45	First forests	Trees as tall as houses grow in New York. Their roots start to turn rock into soil.
+377Ma	i	61.03	14.87	Siljan	The largest crater in Europe, 52 km across, in Sweden. Lakes now fill its ring.
+375Ma	l	78.5	-82.0	Tiktaalik	A fish with sturdy fins, half way to legs, lives in shallow water in what is now Arctic Canada.
+372Ma	x			Late Devonian extinction	The seas lose their oxygen and the reefs collapse. About 75 of every 100 species die.
+365Ma	l	72.0	-24.0	Four legs	Ichthyostega, one of the first animals with four legs, lives in what is now Greenland.
+335Ma	w			Pangaea	All the continents join into one, Pangaea. One ocean, Panthalassa, covers the rest.
+312Ma	l	45.69	-64.45	Eggs with shells	Hylonomus, one of the first reptiles, lays eggs that do not dry out. Animals can leave the water for good.
+254Ma	i	-16.78	-52.98	Araguainha	The largest crater in South America, 40 km across, in Brazil.
+252Ma	x	65.0	100.0	The Great Dying	Siberia erupts for about a million years. About 90 of every 100 sea species die, the worst loss ever.
+231Ma	l	-30.17	-68.0	First dinosaurs	Eoraptor and Herrerasaurus run on two legs in what is now Argentina.
+225Ma	l			First mammals	Small furry animals, the first mammals, hide from the dinosaurs.
+214Ma	i	51.38	-68.7	Manicouagan	A crater 100 km across in Quebec. A ring-shaped lake now marks it.
+201Ma	x	40.85	-73.95	End-Triassic extinction	Eruptions open the Atlantic. At least half of all species die, and the dinosaurs take over.
+180Ma	w			Pangaea breaks up	Pangaea splits into a northern and a southern half, and the Atlantic opens.
+150Ma	l	48.89	11.0	Archaeopteryx	A dinosaur with feathers and wings, half way to a bird, lives in what is now Germany.
+142Ma	i	73.8	29.67	Mjølnir	A crater 40 km across, now under the Barents Sea off Norway.
+130Ma	l			First flowers	The first flowering plants appear. Bees and flowers grow up together.
+66Ma	i	21.4	-89.5	Chicxulub	An asteroid 10 km across hits Mexico and leaves a crater 180 km across.
+66Ma	x	21.4	-89.5	The dinosaurs die	Dust and soot darken the sky for years. Three of every four species die, all dinosaurs except the birds.
+56Ma	c			Hothouse	A burst of carbon warms the Earth by 5 to 8 °C. Palm trees grow near the poles.
+50Ma	w	28.0	85.0	India hits Asia	India rams into Asia and the Himalayas begin to rise.
+35.7Ma	i	71.65	111.18	Popigai	A crater 100 km across in Siberia, full of tiny diamonds made by the impact.
+35.5Ma	i	37.28	-76.02	Chesapeake Bay	A crater 85 km across, now under the bay by Washington DC.
+34Ma	c	-80.0	0.0	Antarctica freezes	The ice sheet on Antarctica forms and the Earth cools.
+14.8Ma	i	48.88	10.57	Ries	A crater 24 km across in Germany. The town of Nördlingen sits inside it.
+7Ma	h	16.0	18.0	Sahelanthropus	Perhaps the oldest known member of the human line, in what is now Chad.
+5.33Ma	w	36.0	-5.6	The Mediterranean refills	The Atlantic breaks through at Gibraltar and refills the dried-out Mediterranean.
+4.4Ma	h	10.5	40.5	Ardipithecus	Ardi walks upright on the ground and climbs trees, in what is now Ethiopia.
+3.66Ma	h	-3.22	35.2	Laetoli footprints	Upright walkers cross wet volcanic ash in Tanzania. Their footprints are still there.
+3.3Ma	h	3.9	35.8	First tools	The oldest known stone tools, from Lomekwi in Kenya.
+3.2Ma	h	11.1	40.6	Lucy	Lucy, an Australopithecus, lives in Ethiopia. She walks upright but has a small brain.
+2.58Ma	c			Ice ages	The ice ages begin. Ice sheets grow and melt every 41,000 years, later every 100,000.
+2.3Ma	h	-2.99	35.35	Homo habilis	Homo habilis, the handy man, makes stone tools at Olduvai in Tanzania.
+1.9Ma	h	4.0	35.9	Homo erectus	Homo erectus has our body shape and walks long distances.
+1.8Ma	h	41.33	44.33	Out of Africa, first time	Homo erectus reaches Dmanisi in Georgia, the first humans outside Africa.
+1.07Ma	i	6.5	-1.41	Bosumtwi	A crater 10 km across in Ghana, now a round lake.
+1.0Ma	h	-27.85	23.55	Fire	Ash in Wonderwerk Cave in South Africa: the oldest known controlled fire.
+430ka	h	42.35	-3.52	Neanderthals	Early Neanderthals in Spain, at Sima de los Huesos.
+315ka	h	31.86	-8.87	Homo sapiens	The oldest known Homo sapiens, at Jebel Irhoud in Morocco.
+120ka	h	32.67	34.97	First steps out	Homo sapiens reaches the Levant. This early group seems to die out.
+74ka	w	2.68	98.88	Toba	The biggest volcanic eruption of the last 2 million years, in Sumatra.
+70ka	h	12.6	43.3	Out of Africa	Small groups of Homo sapiens cross into Arabia. Everyone outside Africa comes from them.
+65ka	h	-12.5	133.0	Australia	Humans cross the sea to Australia, perhaps as early as 65,000 years ago.
+50ka	i	35.03	-111.02	Meteor Crater	An iron meteorite leaves a crater 1.2 km across in Arizona.
+45ka	h	42.95	25.43	Into Europe	Homo sapiens reaches Bacho Kiro in Bulgaria.
+40ka	h	36.12	-5.34	The last Neanderthals	The Neanderthals die out. Most people today carry a little of their DNA.
+36ka	h	44.39	4.42	Cave paintings	Lions, horses and rhinos painted in Chauvet Cave in France.
+23ka	h	32.8	-106.3	Footprints in America	Human footprints at White Sands in New Mexico, if the dating is right.
+20ka	c			The ice age peaks	Ice covers Canada and northern Europe. The sea is 120 m lower, and Asia joins America.
+14.5ka	h	-41.5	-73.2	Monte Verde	People live at Monte Verde in southern Chile.
+11.7ka	c			The ice melts	The last ice age ends and the climate settles. Farming becomes possible.
+11.6ka	t	37.22	38.92	Göbekli Tepe	Hunters build the oldest known temple, with carved stone pillars, in Turkey.
+11ka	t	36.0	40.0	Farming	People in the Fertile Crescent start to grow wheat and barley and keep goats.
+8.15ka	w	64.0	3.0	Storegga	A huge undersea landslide off Norway sends a tsunami across the North Sea.
+3200BC	t	31.32	45.64	Writing	Writing is invented in Uruk, in Mesopotamia, to keep accounts.
+2560BC	t	29.98	31.13	The Great Pyramid	The Great Pyramid of Giza is finished. It stays the tallest building for 3,800 years.
+2334BC	t	32.55	44.6	First empire	Sargon of Akkad rules all of Mesopotamia, the first known empire.
+2000BC	x	71.2	-179.5	The last mammoths	The last woolly mammoths die out on Wrangel Island in the Arctic.
+1500BC	i	58.37	22.67	Kaali	A meteorite leaves a ring of craters on the island of Saaremaa in Estonia.
+776BC	t	37.64	21.63	Olympic Games	The first recorded Olympic Games at Olympia in Greece.
+753BC	t	41.89	12.49	Rome	Rome is founded, by legend.
+550BC	t	30.2	53.17	Persia	Cyrus the Great founds the Persian Empire. It grows into the largest the world has yet seen.
+334BC	t	40.76	22.52	Alexander	Alexander the Great sets out from Macedon and conquers from Greece to India.
+221BC	t	34.38	108.7	China united	The first emperor of the Qin unites China.
+117AD	t	41.89	12.49	Rome at its largest	Under Trajan the Roman Empire reaches from Britain to Mesopotamia.
+476AD	t	41.89	12.49	Rome falls	The last emperor of the western Roman Empire is removed from his throne.
+720AD	t	33.51	36.29	The Caliphate	The Umayyad Caliphate stretches from Spain to India.
+793AD	t	55.67	-1.8	The Vikings	Vikings raid the monastery of Lindisfarne in England.
+1000AD	t	51.6	-55.53	Vikings in America	Leif Erikson's people build houses at L'Anse aux Meadows in Newfoundland.
+1206AD	t	48.5	110.0	Genghis Khan	Genghis Khan unites the Mongols and starts to conquer.
+1279AD	t	47.92	106.9	The Mongol Empire	The largest land empire ever, from Korea to Eastern Europe.
+1347AD	t	38.19	15.55	The Black Death	The plague reaches Europe and kills a third or more of its people.
+1453AD	t	41.01	28.98	Constantinople falls	The Ottomans take Constantinople. The eastern Roman Empire ends.
+1492AD	t	24.05	-74.5	Columbus	Columbus lands in the Bahamas. Europe and the Americas meet.
+1519AD	t	37.39	-5.98	Around the world	Magellan's ships leave Seville. One comes back three years later, the first to sail round the Earth.
+1776AD	t	39.95	-75.17	The United States	The United States declare their independence in Philadelphia.
+1769AD	t	55.86	-4.25	Steam	James Watt patents his steam engine. Machines start to do the work of muscles.
+1908AD	i	60.89	101.89	Tunguska	A rock from space explodes over Siberia and flattens 2,000 km² of forest.
+1914AD	t	43.86	18.41	World War I	A shot in Sarajevo starts a war that kills about 20 million people.
+1920AD	t	51.51	-0.13	The British Empire	At its largest it rules a quarter of the land and of the people on Earth.
+1939AD	t	52.23	21.01	World War II	Germany invades Poland. The war kills 70 to 85 million people.
+1957AD	t	45.96	63.31	Sputnik	The Soviet Union launches the first satellite.
+1960AD	w	-38.24	-73.05	The strongest earthquake	Magnitude 9.5 at Valdivia in Chile, the strongest ever measured.
+1969AD	t	28.57	-80.65	The Moon	Apollo 11 leaves Florida. Two men walk on the Moon.
+1991AD	t	55.76	37.62	The Soviet Union ends	The Soviet Union breaks up into 15 countries.
+2004AD	w	3.3	95.85	Indian Ocean tsunami	A magnitude 9.1 earthquake off Sumatra. The tsunami kills about 230,000 people.
+2013AD	i	54.8	61.1	Chelyabinsk	A rock 20 m across explodes over Russia. The blast breaks windows in six cities.

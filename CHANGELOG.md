@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 (2026-12-01)
+
+- First release: a globe from 4.54 billion years ago to today, on a
+  logarithmic time scale.
+- Today's Earth, the ice ages, 109 old maps back to 540 million years
+  ago, and a sketch before that.
+- About 110 events: impacts, extinctions, life, people, history.
+- The routes of Homo sapiens out of Africa, and the states of history
+  from 3400 BC.
+- The week's earthquakes from the USGS.
+- `/` finds an event or a time; `Ctrl+A` opens a Claude session.
